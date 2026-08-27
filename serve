@@ -1,0 +1,36 @@
+#!/bin/bash
+# Start the local dev server. Self-contained: sets its own PATH, so it works
+# from any terminal whether or not your shell profile knows about rbenv.
+#
+#   ./serve            start on http://127.0.0.1:8080
+#   ./serve 4000       start on a different port
+#   ./serve stop       stop a running server
+
+set -e
+cd "$(dirname "$0")"
+
+RUBY_DIR="$HOME/.rbenv/versions/3.3.8/bin"
+PORT="${1:-8080}"
+
+if [ "$1" = "stop" ]; then
+  pkill -f "jekyll serve" 2>/dev/null && echo "Stopped." || echo "Nothing running."
+  exit 0
+fi
+
+if [ ! -x "$RUBY_DIR/ruby" ]; then
+  echo "Ruby 3.3.8 not found at $RUBY_DIR"
+  echo "Install it with:  rbenv install 3.3.8"
+  exit 1
+fi
+
+export PATH="$RUBY_DIR:$PATH"
+
+# Stop any previous instance so the port is free.
+pkill -f "jekyll serve" 2>/dev/null || true
+sleep 1
+
+echo "Building and serving on http://127.0.0.1:$PORT"
+echo "Press Ctrl-C to stop."
+echo
+
+exec bundle exec jekyll serve --host 127.0.0.1 --port "$PORT" --livereload

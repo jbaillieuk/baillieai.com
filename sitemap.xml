@@ -1,0 +1,23 @@
+---
+layout: null
+permalink: /sitemap.xml
+sitemap: false
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- comment -%}
+  Only pretty-permalink pages (those ending in "/"). This excludes 404.html and
+  assets/css/main.css, which counts as a page because main.scss carries front
+  matter.
+{%- endcomment -%}
+{%- for entry in site.pages -%}
+  {%- unless entry.sitemap == false -%}
+    {%- assign last_char = entry.url | slice: -1 -%}
+    {%- if last_char == '/' -%}
+  <url>
+    <loc>{{ entry.url | absolute_url | xml_escape }}</loc>
+  </url>
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}
+</urlset>

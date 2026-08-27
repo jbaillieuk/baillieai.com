@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {% if page.url == '/' %}
+    {% assign page_title = site.title %}
+    {% assign head_title = site.title %}
+  {% else %}
+    {% assign page_title = page.title | default: site.title %}
+    {% assign head_title = page_title | append: ' | ' | append: site.title %}
+  {% endif %}
+  {% assign page_description = page.description | default: site.description %}
+  {% assign canonical_url = page.url | absolute_url %}
+
+  <title>{{ head_title | escape }}</title>
+  <meta name="description" content="{{ page_description | strip_html | normalize_whitespace | truncate: 200 | escape }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.site_name }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ page_description | strip_html | normalize_whitespace | truncate: 200 | escape }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ page.image | default: '/assets/img/profile.jpg' | absolute_url }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ page_title | escape }}">
+  <meta name="twitter:description" content="{{ page_description | strip_html | normalize_whitespace | truncate: 200 | escape }}">
+  <meta name="twitter:image" content="{{ page.image | default: '/assets/img/profile.jpg' | absolute_url }}">
+
+  <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="icon" href="{{ '/assets/img/favicon-32.png' | relative_url }}" sizes="32x32" type="image/png">
+  <link rel="icon" href="{{ '/assets/img/favicon-48.png' | relative_url }}" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="{{ '/assets/img/apple-touch-icon.png' | relative_url }}">
+  <meta name="theme-color" content="#1c1c1d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="stylesheet" href="{{ '/assets/css/bootstrap.min.css' | relative_url }}">
+  {% if page.leaflet %}
+    <link rel="stylesheet" href="{{ '/assets/lib/leaflet/leaflet.css' | relative_url }}">
+  {% endif %}
+  <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+  <script>initTheme();</script>
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+
+  {% if page.url == '/' %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": {{ site.site_name | jsonify }},
+    "alternateName": {{ site.title | jsonify }},
+    "url": {{ site.url | append: '/' | jsonify }}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "{{ site.first_name }} {{ site.last_name }}",
+    "url": {{ site.url | jsonify }},
+    "email": {{ site.email | jsonify }},
+    "image": {{ '/assets/img/profile.jpg' | absolute_url | jsonify }},
+    "jobTitle": "Forward Deployed Engineer",
+    "worksFor": { "@type": "Organization", "name": "Barclays" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Cambridge" },
+    "homeLocation": { "@type": "Place", "name": "Glasgow, Scotland" },
+    "sameAs": [
+      "https://www.linkedin.com/in/{{ site.linkedin_username }}/"
+    ]
+  }
+  </script>
+  {% endif %}
+</head>
+<body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} sticky-bottom-footer{% if page.landing %} is-landing{% endif %}" data-baseurl="{{ site.baseurl }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
+      <div class="container">
+        {% unless page.landing %}
+          <a class="navbar-brand title font-weight-lighter" href="{{ '/' | relative_url }}">
+            <span class="font-weight-bold">Jordan</span> Baillie
+          </a>
+        {% endunless %}
+        <button
+          id="navbar-toggler"
+          class="navbar-toggler collapsed ml-auto"
+          type="button"
+          aria-controls="navbar-nav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="icon-bar top-bar"></span>
+          <span class="icon-bar middle-bar"></span>
+          <span class="icon-bar bottom-bar"></span>
+        </button>
+        <div id="navbar-nav" class="collapse navbar-collapse text-right">
+          <ul class="navbar-nav ml-auto flex-nowrap">
+            <li class="nav-item {% if page.url contains '/about/' %}active{% endif %}">
+              <a class="nav-link" href="{{ '/about/' | relative_url }}"{% if page.url contains '/about/' %} aria-current="page"{% endif %}>About</a>
+            </li>
+            <li class="nav-item {% if page.url contains '/projects/' %}active{% endif %}">
+              <a class="nav-link" href="{{ '/projects/' | relative_url }}"{% if page.url contains '/projects/' %} aria-current="page"{% endif %}>Projects</a>
+            </li>
+            <li class="nav-item {% if page.url contains '/hiking/' %}active{% endif %}">
+              <a class="nav-link" href="{{ '/hiking/' | relative_url }}"{% if page.url contains '/hiking/' %} aria-current="page"{% endif %}>Hiking</a>
+            </li>
+            <li class="toggle-container">
+              <button id="light-toggle" title="Change theme" type="button">
+                <svg id="light-toggle-system" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/><path d="M19.4 12h1.4M17.4 6.6l1-1M17.4 17.4l1 1"/></g></svg>
+                <svg id="light-toggle-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z" fill="currentColor"/></svg>
+                <svg id="light-toggle-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v1.8M12 19.6v1.8M21.4 12h-1.8M4.4 12H2.6M18.6 5.4l-1.3 1.3M6.7 17.3l-1.3 1.3M18.6 18.6l-1.3-1.3M6.7 6.7 5.4 5.4"/></svg>
+                <span class="sr-only">Change theme</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container{% unless page.landing %} mt-5{% endunless %}">{{ content }}</main>
+
+  {% unless page.landing %}
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__links">
+        <a class="button" href="mailto:{{ site.email }}">
+          <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 5.5L21 7"/></svg> Email
+        </a>
+        <a class="button" href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="me noopener">
+          <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zm1.78 13.02H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn
+        </a>
+      </div>
+    </div>
+  </footer>
+  {% endunless %}
+
+  {% if page.leaflet %}
+    <script src="{{ '/assets/lib/leaflet/leaflet.js' | relative_url }}"></script>
+  {% endif %}
+  <script src="{{ '/assets/js/nav.js' | relative_url }}"></script>
+  {% if page.scripts %}
+    {% for script in page.scripts %}
+      <script src="{{ script | relative_url }}"></script>
+    {% endfor %}
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,135 @@
+---
+layout: default
+title: Hiking
+description: "A record of every Munro I have climbed, with dates, companions and an interactive map of the full round."
+leaflet: true
+scripts:
+  - /assets/js/hiking-map.js
+---
+{% assign all_munros = site.data.munros %}
+{% assign ascents = site.data.climbed_munros %}
+{% assign climbed_count = ascents | size %}
+{% assign total_munros = all_munros | size %}
+{% assign pct = climbed_count | times: 1000 | divided_by: total_munros %}
+{% assign pct_whole = pct | divided_by: 10 %}
+{% assign pct_tenth = pct | modulo: 10 %}
+{% assign munro_regions = all_munros | map: 'region' | uniq | sort %}
+{% assign climbed_regions = "" %}
+{% for a in ascents %}
+  {%- assign ref = all_munros | where: 'name', a.name | first -%}
+  {%- unless climbed_regions contains ref.region -%}
+    {%- assign climbed_regions = climbed_regions | append: ref.region | append: "|" -%}
+  {%- endunless -%}
+{% endfor %}
+{% assign climbed_region_list = climbed_regions | split: "|" | sort %}
+{% assign dated = ascents | where_exp: "a", "a.climbed_date" | sort: 'climbed_date' %}
+
+<div class="post">
+  <header class="post-header">
+    <h1 class="post-title">Hiking</h1>
+  </header>
+
+  <section class="munro-progress" aria-labelledby="munro-progress-title">
+    <h2 id="munro-progress-title" class="sr-only">Progress</h2>
+    <div class="munro-progress__bar">
+      <div class="munro-progress__fill" style="width: {{ pct_whole }}.{{ pct_tenth }}%"></div>
+    </div>
+    <p class="munro-progress__caption">
+      <strong>{{ climbed_count }} of {{ total_munros }}</strong> Munros &middot; {{ pct_whole }}.{{ pct_tenth }}% compleat
+    </p>
+    <dl class="munro-stats">
+      <div><dt>Regions</dt><dd>{{ climbed_region_list.size }}<span class="munro-stats__note">of {{ munro_regions.size }}</span></dd></div>
+      {% if dated.size > 0 %}
+        {% assign latest = dated | last %}
+        <div><dt>Most recent</dt><dd>{{ latest.climbed_date | date: "%b %Y" }}<span class="munro-stats__note">{{ latest.name }}</span></dd></div>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section class="munro-map-section" aria-labelledby="munro-map-title">
+    <div class="munro-map-header">
+      <h2 id="munro-map-title">Munro map</h2>
+      <span id="munro-map-count" role="status" aria-live="polite">{{ climbed_count }} shown</span>
+    </div>
+
+    <div class="munro-map-toolbar" aria-label="Munro map filters">
+      <label class="sr-only" for="munro-map-search">Search Munros</label>
+      <input id="munro-map-search" type="search" placeholder="Search Munros" autocomplete="off">
+
+      <label class="sr-only" for="munro-region-filter">Region</label>
+      <select id="munro-region-filter">
+        <option value="">All regions</option>
+        {% for region in munro_regions %}
+          <option value="{{ region | escape }}">{{ region }}</option>
+        {% endfor %}
+      </select>
+
+      <button id="munro-map-reset" class="munro-map-reset" type="button" title="Reset map" aria-label="Reset map">
+        <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 8.8"/><path d="M2.6 4.2v5h5"/></svg>
+      </button>
+    </div>
+
+    <div class="munro-map-controls">
+      <label class="munro-toggle">
+        <input type="checkbox" id="munro-show-remaining"> Show all Munros
+      </label>
+    </div>
+
+    <ul class="munro-legend" aria-label="Regions climbed">
+      {% for region in climbed_region_list %}
+        {% assign in_region = all_munros | where: 'region', region | size %}
+        {% assign done_in_region = 0 %}
+        {% for a in ascents %}
+          {% assign ref = all_munros | where: 'name', a.name | first %}
+          {% if ref.region == region %}{% assign done_in_region = done_in_region | plus: 1 %}{% endif %}
+        {% endfor %}
+        <li>
+          <button type="button" class="munro-legend__item" data-region-filter="{{ region | escape }}">
+            <span class="munro-legend__swatch munro-marker--{{ region | slugify: 'latin' }}" aria-hidden="true"></span>
+            {{ region }} <span class="munro-legend__count">{{ done_in_region }}/{{ in_region }}</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div id="hiking-map" class="hiking-map" aria-label="Map of Munros"></div>
+  </section>
+
+  <script type="application/json" id="munro-map-data">
+    [
+      {% for m in all_munros %}
+        {%- assign ascent = ascents | where: 'name', m.name | first -%}
+        {
+          "id": {{ m.name | slugify: 'latin' | jsonify }},
+          "name": {{ m.name | jsonify }},
+          "region": {{ m.region | jsonify }},
+          "height": {{ m.height | jsonify }},
+          "gridRef": {{ m.grid_ref | jsonify }},
+          "lat": {{ m.lat | jsonify }},
+          "lng": {{ m.lng | jsonify }},
+          "climbed": {% if ascent %}true{% else %}false{% endif %},
+          "climbedDateLabel": {% if ascent.climbed_date %}{{ ascent.climbed_date | date: "%-d %B %Y" | jsonify }}{% else %}null{% endif %},
+          "companions": {% if ascent.companions %}{{ ascent.companions | jsonify }}{% else %}null{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  </script>
+
+  <div class="munro-list">
+    {% for a in ascents %}
+      {%- assign m = all_munros | where: 'name', a.name | first -%}
+      {% if m %}
+        <article class="munro-item" id="munro-{{ m.name | slugify: 'latin' }}" data-munro-id="{{ m.name | slugify: 'latin' }}" data-region="{{ m.region | escape }}">
+          <div class="munro-item__body">
+            <h2>{{ m.name }}</h2>
+            <p class="meta">
+              {{ m.height }} m &middot; {{ m.region }}
+              {% if a.climbed_date %}&middot; Climbed {{ a.climbed_date | date: "%-d %B %Y" }}{% endif %}
+              {% if a.companions %}&middot; {% if a.companions == 'Solo' %}Solo{% else %}With {{ a.companions }}{% endif %}{% endif %}
+            </p>
+          </div>
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

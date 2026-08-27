@@ -1,0 +1,28 @@
+title: Jordan Baillie
+site_name: Baillie AI
+description: "Personal site of Jordan Baillie, a Forward Deployed Engineer in Glasgow."
+url: https://baillieai.com
+baseurl: ""
+first_name: Jordan
+middle_name:
+last_name: Baillie
+email: jordan@baillieai.com
+linkedin_username: jordanbaillie
+max_width: 930px
+navbar_fixed: true
+footer_fixed: false
+enable_darkmode: true
+markdown: kramdown
+permalink: pretty
+timezone: Europe/London
+lang: en-GB
+sass:
+  sourcemap: never
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - README.md
+  - serve
+  - .github

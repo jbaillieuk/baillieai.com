@@ -1,0 +1,714 @@
+/* Small site-specific additions on top of the upstream al-folio theme. */
+
+/* Keyboard focus. Bootstrap ships an outline:0 reset, so without this there is
+   no visible focus indicator anywhere on the site (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 0.5rem;
+  z-index: 3000;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.25rem;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Replaces MDB's .z-depth-1, the only class that 272 KB of mdb.min.css provided. */
+.z-depth-1 {
+  box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16), 0 2px 10px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* .desc and .post-header are used across the page templates but were defined
+   nowhere: al-folio's _base.scss is not vendored in this repo. */
+.post-header {
+  margin-bottom: 1.5rem;
+}
+
+.desc {
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+  color: var(--global-text-color-light);
+  font-size: 1.05rem;
+}
+
+/* al-folio's .sticky-bottom-footer only removed the body's bottom padding; it
+   never actually held the footer down, so on a short page it floated mid-screen
+   with dead space beneath it. */
+body.sticky-bottom-footer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body.sticky-bottom-footer > main {
+  flex: 1 0 auto;
+}
+
+.site-footer {
+  flex: 0 0 auto;
+  margin-top: 3rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+/* ---- landing page ----
+   Name, job, two buttons. The type scale is the design.
+
+   On load the two name lines rise out of a mask, then the role and buttons
+   fade up behind them. The masks need vertical padding because the type is set
+   at line-height 0.88, so the J descender and the B ascender sit outside the
+   line box and would otherwise be clipped by overflow:hidden; the padding is
+   cancelled with a matching negative margin so the visual rhythm is unchanged. */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 9rem);
+  padding: 2rem 0 3rem;
+}
+
+.landing__name {
+  margin: 0;
+  font-size: clamp(3.4rem, 13.5vw, 10rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+}
+
+.landing__mask {
+  display: block;
+  overflow: hidden;
+  padding-top: 0.12em;
+  padding-bottom: 0.14em;
+  margin-top: -0.12em;
+  margin-bottom: -0.14em;
+}
+
+.landing__word {
+  display: block;
+}
+
+.landing__mask:last-child .landing__word {
+  color: var(--global-text-color-light);
+  font-weight: 300;
+}
+
+.landing__role {
+  max-width: 26ch;
+  margin: 2.25rem 0 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 2.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  color: var(--global-text-color);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.button:hover {
+  border-color: var(--global-theme-color);
+  color: var(--global-theme-color);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+/* Page-load reveal */
+@keyframes landing-rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes landing-fade {
+  from { opacity: 0; transform: translateY(0.9rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing__word {
+  animation: landing-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.landing__mask:nth-child(2) .landing__word {
+  animation-delay: 0.11s;
+}
+
+.landing__role {
+  animation: landing-fade 0.7s ease-out 0.42s backwards;
+}
+
+.landing__actions {
+  animation: landing-fade 0.7s ease-out 0.56s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing__word,
+  .landing__role,
+  .landing__actions {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}
+
+/* ---- long-form pages ---- */
+
+.prose-page h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.prose-page p,
+.prose-page ul,
+.prose-page ol {
+  max-width: 68ch;
+}
+
+.prose-page li {
+  margin-bottom: 0.4rem;
+}
+
+.prose-page blockquote {
+  margin: 1.25rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--global-divider-color);
+  color: var(--global-text-color-light);
+}
+
+.prose-page hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.post .profile {
+  width: 30%;
+  min-width: 170px;
+  max-width: 240px;
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.post .profile img {
+  width: 100%;
+}
+
+.meta {
+  color: var(--global-text-color-light);
+  font-size: 0.92rem;
+}
+
+.munro-list {
+  margin-top: 1.5rem;
+}
+
+.munro-item {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.munro-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.munro-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  color: var(--global-text-color);
+  background: transparent;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.munro-legend__item:hover {
+  border-color: var(--global-theme-color);
+}
+
+.munro-legend__item[aria-pressed="true"] {
+  border-color: var(--global-theme-color);
+  background: color-mix(in srgb, var(--global-theme-color) 12%, transparent);
+}
+
+.munro-legend__swatch {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.munro-legend__count {
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+}
+
+/* OSM tiles are always light, which leaves a bright slab in a dark page.
+   A filter keeps this to one tile host rather than adding a CDN. */
+html[data-theme="dark"] .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+}
+
+html[data-theme="dark"] .leaflet-container {
+  background: #1b1b1c;
+  color: var(--global-text-color);
+}
+
+/* Leaflet's own chrome is not a tile, so it keeps its light styling and reads
+   as bright patches on a dark page. */
+html[data-theme="dark"] .leaflet-bar a,
+html[data-theme="dark"] .leaflet-bar a:hover {
+  border-bottom-color: #3a3a3c;
+  color: var(--global-text-color);
+  background: #2a2a2c;
+}
+
+html[data-theme="dark"] .leaflet-bar a:hover {
+  background: #37373a;
+}
+
+html[data-theme="dark"] .leaflet-control-attribution {
+  color: #b9b9bb;
+  background: rgba(28, 28, 29, 0.85);
+}
+
+html[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--global-theme-color);
+}
+
+.munro-item__body {
+  min-width: 0;
+}
+
+.munro-item:last-child {
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.munro-item h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.2rem;
+}
+
+.munro-item p:last-child {
+  margin-bottom: 0;
+}
+
+.munro-progress {
+  margin: 1.5rem 0 0;
+}
+
+.munro-progress__bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--global-theme-color) 14%, var(--global-bg-color));
+}
+
+.munro-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--global-theme-color);
+}
+
+.munro-progress__caption {
+  margin: 0.55rem 0 0;
+  color: var(--global-text-color-light);
+  font-size: 0.92rem;
+}
+
+.munro-progress__caption strong {
+  color: var(--global-text-color);
+}
+
+.munro-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem;
+  margin: 1.1rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.munro-stats dt {
+  color: var(--global-text-color-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.munro-stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.munro-stats__note {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--global-text-color-light);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.munro-map-section {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--global-divider-color);
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.munro-map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.munro-map-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+#munro-map-count {
+  color: var(--global-text-color-light);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.munro-map-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) 2.45rem;
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+#munro-map-search,
+#munro-region-filter,
+.munro-map-reset {
+  min-height: 2.45rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.25rem;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+}
+
+#munro-map-search,
+#munro-region-filter {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+}
+
+.munro-map-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.munro-map-reset:hover {
+  color: var(--global-hover-color);
+}
+
+.hiking-map {
+  width: 100%;
+  min-height: 29rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.25rem;
+  background: var(--global-bg-color);
+}
+
+.leaflet-container {
+  color: #1f2933;
+  font-family: inherit;
+}
+
+.munro-map-controls {
+  margin: 0 0 0.85rem;
+}
+
+.munro-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--global-text-color-light);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.munro-toggle input {
+  accent-color: var(--global-theme-color);
+}
+
+.munro-popup__todo {
+  color: var(--global-text-color-light);
+  font-style: italic;
+}
+
+.munro-popup h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+}
+
+.munro-popup p {
+  margin: 0 0 0.2rem;
+}
+
+.munro-popup__meta {
+  color: var(--global-text-color-light);
+}
+
+.munro-popup a {
+  display: inline-block;
+  margin-top: 0.35rem;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+}
+
+.munro-marker-icon {
+  background: transparent;
+  border: 0;
+}
+
+.munro-marker {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--global-theme-color);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.28);
+  transform: rotate(-45deg);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.munro-marker::after {
+  display: block;
+  width: 0.34rem;
+  height: 0.34rem;
+  margin: 0.39rem auto 0;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+}
+
+.munro-marker.is-active {
+  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.36);
+  transform: rotate(-45deg) scale(1.18);
+}
+
+.munro-marker--argyll {
+  background: #b66e2e;
+}
+
+.munro-marker--perthshire {
+  background: #2563eb;
+}
+
+.munro-marker--loch-lomond {
+  background: #0f766e;
+}
+
+.munro-marker--fort-william {
+  background: #7c3aed;
+}
+
+.munro-marker--angus {
+  background: #be123c;
+}
+
+.munro-marker--cairngorms {
+  background: #4d7c0f;
+}
+
+/* Regions not yet climbed in. Defined up front so the first ascent in one does
+   not silently fall back to the theme colour. */
+.munro-marker--ullapool {
+  background: #0891b2;
+}
+
+.munro-marker--kintail {
+  background: #a21caf;
+}
+
+.munro-marker--torridon {
+  background: #15803d;
+}
+
+.munro-marker--loch-ness {
+  background: #475569;
+}
+
+.munro-marker--isle-of-skye {
+  background: #ca8a04;
+}
+
+.munro-marker--sutherland {
+  background: #db2777;
+}
+
+.munro-marker--isle-of-mull {
+  background: #7c2d12;
+}
+
+/* Munros still to do: a small hollow dot rather than a pin, so they read as
+   context behind the climbed ones. Must come after the region colours above —
+   same specificity, so source order decides. */
+.munro-marker--todo {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--global-text-color-light);
+  border-radius: 50%;
+  background: var(--global-bg-color);
+  box-shadow: none;
+  opacity: 0.8;
+  transform: none;
+}
+
+.munro-marker--todo::after {
+  display: none;
+}
+
+.munro-marker--todo.is-active {
+  border-color: var(--global-theme-color);
+  box-shadow: none;
+  transform: scale(1.3);
+}
+
+.munro-item {
+  cursor: pointer;
+}
+
+.munro-item[hidden] {
+  display: none;
+}
+
+.munro-item.is-active {
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+  border-color: var(--global-theme-color);
+  background: color-mix(in srgb, var(--global-theme-color) 8%, transparent);
+}
+
+@media (max-width: 576px) {
+
+  .navbar {
+    opacity: 1;
+  }
+
+  body.fixed-top-nav {
+    padding-top: 57px;
+  }
+
+  .navbar .navbar-collapse {
+    margin-top: 0.5rem;
+  }
+
+  .navbar .navbar-nav {
+    align-items: flex-end;
+    gap: 0.15rem;
+  }
+
+  .navbar .nav-link {
+    display: inline-block;
+    padding: 0.35rem 0;
+  }
+
+  .post .profile {
+    float: none !important;
+    width: 145px;
+    min-width: 145px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .munro-map-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .munro-map-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .munro-map-reset {
+    width: 100%;
+  }
+
+  .munro-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .munro-stats dd {
+    font-size: 1.1rem;
+  }
+
+  .munro-legend {
+    gap: 0.35rem 0.4rem;
+  }
+
+  .munro-legend__item {
+    font-size: 0.78rem;
+    padding: 0.26rem 0.5rem;
+  }
+
+  .hiking-map {
+    min-height: 23rem;
+  }
+}
