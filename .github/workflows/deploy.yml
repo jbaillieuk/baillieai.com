@@ -30,7 +30,7 @@ jobs:
           gem install html-proofer -v "~> 5.0"
           htmlproofer _site --disable-external --allow-hash-href
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
